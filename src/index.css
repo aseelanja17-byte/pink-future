@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  --background: #06060b;
+  --surface-container-low: #0d0c15;
+  --surface-container: #13111e;
+  --surface-container-high: #1d182d;
+
+  --on-surface: #f2eaf6;
+  --on-surface-variant: #b8adc8;
+
+  --outline: #645478;
+  --outline-variant: #322742;
+
+  --primary: #ff2d78;
+  --pink-bright: #ff6ba8;
+  --pink-soft: #ff99c4;
+  --on-primary: #1a000d;
+  --primary-container: #b3004e;
+  --on-primary-container: #ffe4ef;
+  --secondary: #00ffcc;
+  --tertiary: #ffe04a;
+  --error: #ff5252;
+  --on-error: #1a0000;
+
+  --font-arabic: 'Cairo', 'Sora', sans-serif;
+  --font-latin: 'Sora', 'Cairo', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --glow-text: 0 0 10px color-mix(in srgb, currentColor 55%, transparent);
+  --glow-primary: 0 0 18px color-mix(in srgb, var(--primary) 42%, transparent);
+  --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 32%, transparent);
+  --glow-gold: 0 0 16px color-mix(in srgb, var(--tertiary) 32%, transparent);
+  --neon-border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+  --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 65%, transparent);
+  --neon-inset: inset 0 0 14px color-mix(in srgb, var(--primary) 10%, transparent);
+  --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 34%, transparent);
+  --cyan-inset: inset 0 0 14px color-mix(in srgb, var(--secondary) 8%, transparent);
+  --pink-gradient: linear-gradient(135deg, var(--primary) 0%, var(--pink-bright) 100%);
+  --pink-aura: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%);
+  --scanlines: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    color-mix(in srgb, var(--on-surface) 2.2%, transparent) 3px 4px
+  );
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  background-image: var(--scanlines);
+  color: var(--on-surface);
+  font-family: var(--font-arabic);
+  line-height: 1.65;
+  scroll-behavior: smooth;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-latin);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pink-bright);
+  outline-offset: 2px;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.neon-panel {
+  background: var(--surface-container);
+  border: var(--neon-border);
+  box-shadow: var(--neon-inset);
+  border-radius: 0.5rem;
+  transition:
+    border-color 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.neon-panel-cyan {
+  background: var(--surface-container);
+  border: var(--cyan-border);
+  box-shadow: var(--cyan-inset);
+  border-radius: 0.5rem;
+}
+
+.neon-panel-subtle {
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-radius: 0.5rem;
+}
+
+.brand-badge {
+  background: var(--surface-container);
+  border: var(--neon-border-lit);
+  box-shadow: var(--glow-primary);
+  color: var(--pink-bright);
+  text-shadow: var(--glow-text);
+  font-family: var(--font-mono);
+}
+
+.btn-neon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.5rem 1.15rem;
+  background: var(--surface-container);
+  color: var(--pink-bright);
+  border: var(--neon-border-lit);
+  border-radius: 0.375rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    box-shadow 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+.btn-neon:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: var(--glow-primary);
+  transform: translateY(-1px);
+}
+
+.btn-neon:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-neon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-neon-accent {
+  background: var(--pink-gradient);
+  color: var(--on-primary);
+  border-color: var(--pink-bright);
+  box-shadow: var(--glow-primary);
+  text-shadow: none;
+}
+
+.btn-neon-accent:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--primary) 58%, transparent);
+}
+
+.btn-neon-cyan {
+  color: var(--secondary);
+  border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+}
+
+.btn-neon-cyan:hover:not(:disabled) {
+  border-color: var(--secondary);
+  box-shadow: var(--glow-secondary);
+}
+
+.btn-neon-gold {
+  color: var(--tertiary);
+  border-color: color-mix(in srgb, var(--tertiary) 55%, transparent);
+}
+
+.btn-neon-gold:hover:not(:disabled) {
+  border-color: var(--tertiary);
+  box-shadow: var(--glow-gold);
+}
+
+.stage-aura {
+  background-image: var(--pink-aura);
+}
+
+.glow-text-pink {
+  color: var(--pink-bright);
+  text-shadow: var(--glow-text);
+}
+
+.glow-text-cyan {
+  color: var(--secondary);
+  text-shadow: var(--glow-text);
+}
+
+.bar-fill-pink {
+  background: var(--pink-gradient);
+  box-shadow: var(--glow-primary);
+}
+
+.bar-fill-cyan {
+  background: var(--secondary);
+  box-shadow: var(--glow-secondary);
+}
+
+.bar-fill-gold {
+  background: var(--tertiary);
+  box-shadow: var(--glow-gold);
+}
+
+.neon-textarea {
+  width: 100%;
+  min-height: 145px;
+  padding: 0.9rem 1rem;
+  background: var(--surface-container-low);
+  border: 1px solid var(--outline-variant);
+  border-bottom: 2px solid var(--primary);
+  border-radius: 0.375rem;
+  color: var(--on-surface);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  resize: vertical;
+  transition:
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.neon-textarea:focus {
+  outline: none;
+  border-color: var(--pink-bright);
+  box-shadow: var(--glow-primary);
+}
+
+.perspective-stage {
+  perspective: 1100px;
+}
+
+.card-3d-tilt {
+  transform-style: preserve-3d;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

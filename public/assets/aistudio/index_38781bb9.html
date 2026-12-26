@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="neon_noir">
+  <title>PINK FUTURE — منصة التعلم ثلاثية الأبعاد | التطورات في سوريا</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Neon Noir base + User-requested Deep Black & Glowing Pink palette */
+      --background: #06060b;
+      --surface-container-low: #0d0c15;
+      --surface-container: #13111e;
+      --surface-container-high: #1d182d;
+
+      --on-surface: #f2eaf6;
+      --on-surface-variant: #b8adc8;
+
+      --outline: #645478;
+      --outline-variant: #322742;
+
+      --primary: #ff2d78;
+      --pink-bright: #ff6ba8;
+      --pink-soft: #ff99c4;
+      --on-primary: #1a000d;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe4ef;
+      --secondary: #00ffcc;
+      --tertiary: #ffe04a;
+      --error: #ff5252;
+      --on-error: #1a0000;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      /* Fonts (Arabic-first with geometric Latin & tabular mono) */
+      --font-headline: 'Cairo', 'Sora', sans-serif;
+      --font-body: 'Cairo', sans-serif;
+      --font-label: 'Cairo', 'Space Mono', monospace;
+      --font-mono: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects & Glowing pink gradients */
+      --glow-text: 0 0 10px color-mix(in srgb, currentColor 55%, transparent);
+      --glow-primary: 0 0 18px color-mix(in srgb, var(--primary) 45%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 65%, transparent);
+      --neon-inset: inset 0 0 14px color-mix(in srgb, var(--primary) 12%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 34%, transparent);
+      --cyan-inset: inset 0 0 14px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --pink-gradient: linear-gradient(135deg, var(--primary) 0%, var(--pink-bright) 100%);
+      --pink-aura: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 70%);
+      --glow-line: drop-shadow(0 0 5px currentColor);
+      --scanlines: repeating-linear-gradient(to bottom, transparent 0 3px, color-mix(in srgb, var(--on-surface) 2.5%, transparent) 3px 4px);
+
+      /* Shared tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: #ff6ba8;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.15rem, 1.02rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.85rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+      letter-spacing: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.18;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    p {
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+    .muted {
+      color: var(--on-surface-variant);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin-bottom: var(--space-sm);
+    }
+    .kicker-pink {
+      color: var(--pink-bright);
+    }
+
+    .latin-tag {
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: var(--label-size);
+    }
+
+    /* Header Bar */
+    .platform-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--neon-border-lit);
+      box-shadow: var(--glow-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--pink-bright);
+      text-shadow: var(--glow-text);
+    }
+    .brand-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .hud-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .hud-metric {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+    .hud-metric strong {
+      font-family: var(--font-mono);
+      color: var(--pink-bright);
+      text-shadow: var(--glow-text);
+    }
+
+    /* Panels & Neon Treatments */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+
+    /* Buttons */
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      background: var(--surface-container);
+      color: var(--pink-bright);
+      border: var(--neon-border-lit);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-neon:hover {
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+      transform: translateY(-1px);
+    }
+    .btn-neon:active {
+      transform: translateY(0);
+    }
+    .btn-neon.is-active,
+    .btn-neon.btn-accent {
+      background: var(--pink-gradient);
+      color: var(--on-primary);
+      border-color: var(--pink-bright);
+      box-shadow: var(--glow-primary);
+      text-shadow: none;
+    }
+    .btn-neon.is-cyan {
+      color: var(--secondary);
+      border-color: color-mix(in srgb, var(--secondary) 55%, transparent);
+    }
+    .btn-neon.is-cyan:hover {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Hero Asymmetric Section */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .hero-copy {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-lead {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+    .highlight-pink {
+      color: var(--pink-bright);
+      font-weight: 700;
+    }
+
+    .objectives-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .objectives-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-right: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+    }
+    .objectives-list svg {
+      flex-shrink: 0;
+      color: var(--pink-bright);
+      margin-top: 3px;
+    }
+
+    /* 3D Viewport & Interactive Core */
+    .stage-3d-wrap {
+      display: grid;
+      gap: var(--space-md);
+      background-image: var(--pink-aura);
+    }
+    .stage-3d-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .canvas-3d-box {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      height: 360px;
+      background: var(--surface-container-low);
+      border: var(--neon-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-3d-box:active {
+      cursor: grabbing;
+    }
+    .canvas-3d-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .canvas-3d-overlay {
+      position: absolute;
+      bottom: var(--space-sm);
+      right: var(--space-sm);
+      left: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      pointer-events: none;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .canvas-3d-pill {
+      background: color-mix(in srgb, var(--background) 85%, transparent);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .pillar-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .pillar-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .pillar-btn:hover {
+      border-color: var(--pink-bright);
+      background: var(--surface-container-high);
+    }
+    .pillar-btn.is-active {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+      box-shadow: var(--glow-primary);
+      color: var(--pink-bright);
+    }
+    .pillar-readout {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--cyan-border);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .pillar-readout-tag {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    /* Section Separator & Header */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* 3D Perspective Concept Cards */
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-lg);
+      perspective: 1100px;
+    }
+    .card-3d-wrap {
+      container-type: inline-size;
+      perspective: 1000px;
+    }
+    .concept-card-3d {
+      position: relative;
+      display: grid;
+      gap: var(--space-sm);
+      height: 100%;
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+      text-align: right;
+      width: 100%;
+      color: var(--on-surface);
+    }
+    .concept-card-3d:hover,
+    .concept-card-3d:focus-visible {
+      border-color: var(--pink-bright);
+      box-shadow: var(--glow-primary);
+    }
+    .concept-card-3d.is-expanded {
+      border-color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .concept-depth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--pink-bright);
+    }
+    .concept-example {
+      margin-top: var(--space-xs);
+      padding-top: var(--space-sm);
+      border-top: 1px dashed var(--outline-variant);
+      font-size: 0.92rem;
+      color: var(--secondary);
+      display: none;
+    }
+    .concept-card-3d.is-expanded .concept-example {
+      display: block;
+    }
+
+    /* Timeline Explorer (Asymmetric 2-column) */
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .timeline-steps {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-trigger {
+      display: grid;
+      gap: var(--space-xs);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      color: var(--on-surface);
+      text-align: right;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .step-trigger:hover {
+      background: var(--surface-container);
+      border-color: var(--pink-bright);
+    }
+    .step-trigger.is-active {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+    .step-date {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--pink-bright);
+      font-weight: 700;
+    }
+    .timeline-detail-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .detail-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .mini-stat {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .mini-stat-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .mini-stat-value {
+      font-weight: 700;
+      color: var(--secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Interactive Cause & Effect Lab */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .toggle-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .factor-toggle {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      color: var(--on-surface);
+      text-align: right;
+      cursor: pointer;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .factor-toggle:hover {
+      border-color: var(--pink-bright);
+    }
+    .factor-toggle.is-on {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+    .switch-pill {
+      flex-shrink: 0;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      background: var(--background);
+    }
+    .factor-toggle.is-on .switch-pill {
+      background: var(--pink-gradient);
+      color: var(--on-primary);
+      border-color: var(--pink-bright);
+    }
+
+    .bars-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .impact-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .impact-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.95rem;
+    }
+    .impact-status {
+      font-size: var(--label-size);
+      color: var(--pink-bright);
+      font-weight: 700;
+    }
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--pink-gradient);
+      box-shadow: var(--glow-primary);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .bar-fill.is-cyan {
+      background: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .lab-summary-box {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-right: 3px solid var(--secondary);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+    }
+
+    /* Quiz & Student Reflection Workspace */
+    .quiz-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .quiz-card {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-opt {
+      width: 100%;
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-align: right;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--pink-bright);
+      background: var(--surface-container-high);
+    }
+    .quiz-opt.is-correct {
+      border-color: var(--positive);
+      box-shadow: var(--glow-secondary);
+      color: var(--positive);
+    }
+    .quiz-opt.is-wrong {
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .quiz-feedback {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+      display: none;
+    }
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+    .quiz-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Reflection Notepad */
+    .notebook-panel {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .neon-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      resize: vertical;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .neon-textarea:focus {
+      outline: none;
+      border-color: var(--pink-bright);
+      box-shadow: var(--glow-primary);
+    }
+    .notebook-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .status-note {
+      font-size: var(--label-size);
+      color: var(--secondary);
+      min-height: 1.25em;
+    }
+
+    /* Sources Table */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    thead th {
+      background: var(--surface-container-high);
+      color: var(--pink-bright);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+    tbody tr {
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    tbody td {
+      padding: var(--space-md);
+      color: var(--on-surface);
+    }
+    .type-chip {
+      display: inline-block;
+      padding: 2px var(--space-sm);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Scroll reveal animation */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid,
+      .timeline-layout,
+      .lab-grid,
+      .quiz-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .pillar-controls {
+        grid-template-columns: 1fr;
+      }
+      .canvas-3d-box {
+        min-height: 290px;
+        height: 290px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- Header -->
+    <header class="platform-header">
+      <div class="brand-lockup">
+        <span class="brand-badge" dir="ltr">PINK FUTURE</span>
+        <div>
+          <div style="font-weight:700;">منصة المستقبل الوردي التعليمية ثلاثية الأبعاد</div>
+          <div class="brand-sub">وحدة التاريخ المعاصر والجغرافيا السياسية · الصفوف الإعدادية (7–9)</div>
+        </div>
+      </div>
+
+      <div class="hud-status" aria-label="تقدم الطالب">
+        <div class="hud-metric">
+          <span>المحاور المستكشفة:</span>
+          <strong id="hud-pillars">1 / 4</strong>
+        </div>
+        <div class="hud-metric">
+          <span>نتيجة الفهم:</span>
+          <strong id="hud-score">0 / 5</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero + Interactive 3D Core -->
+    <section class="hero-grid" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div>
+          <span class="kicker kicker-pink">
+            <i data-lucide="cpu" width="16" height="16" aria-hidden="true"></i>
+            مختبر التعلّم التفاعلي · سوريا 2024–2026
+          </span>
+          <h1 id="hero-title">التحوّل التاريخي في سوريا: من المرحلة الانتقالية إلى آفاق إعادة الإعمار</h1>
+        </div>
+
+        <p class="hero-lead">
+          عقب سقوط نظام بشار الأسد في <span class="highlight-pink">ديسمبر 2024</span>، دخلت سوريا مرحلة انتقالية غير مسبوقة جمعت بين إعادة بناء مؤسسات الدولة، ورفع العقوبات الدولية، وانطلاق مشاريع الطاقة، في مواجهة تحديات أمنية واقتصادية دقيقة.
+        </p>
+
+        <ul class="objectives-list" aria-label="أهداف الدرس لطلبة الصفوف السابع إلى التاسع">
+          <li>
+            <i data-lucide="compass" width="18" height="18" aria-hidden="true"></i>
+            <span><strong>الهدف الأول:</strong> فهم ملامح المرحلة الانتقالية في سوريا بقيادة أحمد الشرع وإعادة تفعيل المؤسسات الرسمية.</span>
+          </li>
+          <li>
+            <i data-lucide="sparkles" width="18" height="18" aria-hidden="true"></i>
+            <span><strong>الهدف الثاني:</strong> استيعاب أثر إلغاء قانون قيصر ورفع عقوبات الاتحاد الأوروبي على الطاقة والبنية التحتية.</span>
+          </li>
+          <li>
+            <i data-lucide="shield-check" width="18" height="18" aria-hidden="true"></i>
+            <span><strong>الهدف الثالث:</strong> تحليل تحديات دمج القوات العسكرية والوضع الإنساني والقدرة الشرائية للمواطنين.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Interactive 3D Hologram Container -->
+      <div class="neon-panel stage-3d-wrap">
+        <div class="stage-3d-header">
+          <div>
+            <span class="kicker" style="margin-bottom:0;">
+              <i data-lucide="box" width="15" height="15" aria-hidden="true"></i>
+              نواة الفهم ثلاثية الأبعاد (3D)
+            </span>
+            <h2 style="font-size:1.15rem;">استكشف ركائز المرحلة الانتقالية</h2>
+          </div>
+          <button type="button" class="btn-neon is-cyan" id="btn-toggle-rotate" onclick="toggleAutoRotate()" style="padding: var(--space-xs) var(--space-md); font-size:0.85rem;">
+            إيقاف التدوير التلقائي
+          </button>
+        </div>
+
+        <div class="canvas-3d-box" id="three-stage" role="region" aria-label="مجسم ثلاثي الأبعاد تفاعلي لأركان التطور في سوريا">
+          <div class="canvas-3d-overlay">
+            <span class="canvas-3d-pill">اسحب للتدوير ثلاثي الأبعاد · انقر على أي عقدة مضيئة</span>
+            <span class="canvas-3d-pill" id="three-mode-badge">وضع: تدوير تلقائي</span>
+          </div>
+        </div>
+
+        <div class="pillar-controls" role="group" aria-label="اختيار محور من المجسم ثلاثي الأبعاد">
+          <button type="button" class="pillar-btn is-active" data-pillar="0" onclick="selectPillar(0)">
+            <span>1. التحول السياسي</span>
+            <span class="latin-tag">2024</span>
+          </button>
+          <button type="button" class="pillar-btn" data-pillar="1" onclick="selectPillar(1)">
+            <span>2. رفع العقوبات</span>
+            <span class="latin-tag">2025</span>
+          </button>
+          <button type="button" class="pillar-btn" data-pillar="2" onclick="selectPillar(2)">
+            <span>3. مشاريع الطاقة</span>
+            <span class="latin-tag">ECON</span>
+          </button>
+          <button type="button" class="pillar-btn" data-pillar="3" onclick="selectPillar(3)">
+            <span>4. التحديات والدمج</span>
+            <span class="latin-tag">SEC</span>
+          </button>
+        </div>
+
+        <div class="pillar-readout" id="pillar-readout" aria-live="polite">
+          <div class="pillar-readout-tag" id="pillar-tag">المحور 1 · التحول السياسي</div>
+          <h3 id="pillar-title">بداية المرحلة الانتقالية وإعادة تفعيل المؤسسات</h3>
+          <p id="pillar-desc" class="muted" style="font-size:0.95rem;">
+            عقب سقوط نظام الأسد في ديسمبر 2024، تولت حكومة انتقالية قيادة البلاد برئاسة أحمد الشرع، وركزت على إعادة تفعيل المؤسسات الرسمية وتشكيل مجلس الأمن القومي وبناء علاقات إقليمية ودولية جديدة.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: 3D Depth Concept Cards (Pre-training) -->
+    <section class="section-block reveal-item" aria-labelledby="concepts-heading">
+      <div class="section-head">
+        <span class="kicker kicker-pink">بطاقات العمق ثلاثية الأبعاد · المفاهيم المفتاحية</span>
+        <h2 id="concepts-heading">أربعة مفاهيم أساسية لفهم سوريا الجديدة</h2>
+        <p class="muted">حرّك المؤشر أو انقر على أي بطاقة لاستعراض مثال تطبيقي من تقارير عام 2025.</p>
+      </div>
+
+      <div class="concepts-grid">
+        <div class="card-3d-wrap">
+          <button type="button" class="concept-card-3d" onclick="toggleConcept(this)" aria-expanded="false">
+            <span class="concept-depth-badge">
+              <i data-lucide="landmark" width="16" height="16" aria-hidden="true"></i>
+              مفهوم سياسي
+            </span>
+            <h3>المرحلة الانتقالية</h3>
+            <p class="muted" style="font-size:0.95rem;">فترة مؤقتة تلي تغيّر النظام السياسي، تُدار فيها الدولة لإعادة بناء المؤسسات وتنظيم الأمن وتمهيد الاستقرار.</p>
+            <div class="concept-example">
+              في سوريا: بدأت بعد ديسمبر 2024 برئاسة أحمد الشرع، وشملت إعادة تفعيل المؤسسات وتشكيل مجلس الأمن القومي.
+            </div>
+          </button>
+        </div>
+
+        <div class="card-3d-wrap">
+          <button type="button" class="concept-card-3d" onclick="toggleConcept(this)" aria-expanded="false">
+            <span class="concept-depth-badge">
+              <i data-lucide="unlock" width="16" height="16" aria-hidden="true"></i>
+              مفهوم دولي
+            </span>
+            <h3>إلغاء قانون قيصر</h3>
+            <p class="muted" style="font-size:0.95rem;">رفع القيود الاقتصادية الأميركية السابقة التي كانت تمنع الشركات العالمية من الاستثمار أو التعامل مع القطاعات السورية.</p>
+            <div class="concept-example">
+              إلغاء قانون قيصر إلى جانب رفع عقوبات الاتحاد الأوروبي وكندا والمملكة المتحدة فتح الباب أمام اتفاقيات استثمارية بمليارات الدولارات.
+            </div>
+          </button>
+        </div>
+
+        <div class="card-3d-wrap">
+          <button type="button" class="concept-card-3d" onclick="toggleConcept(this)" aria-expanded="false">
+            <span class="concept-depth-badge">
+              <i data-lucide="zap" width="16" height="16" aria-hidden="true"></i>
+              مفهوم اقتصادي
+            </span>
+            <h3>إصلاح البنية التحتية والطاقة</h3>
+            <p class="muted" style="font-size:0.95rem;">مشاريع إعادة تأهيل شبكات الكهرباء والتنقيب عن النفط لإعادة تشغيل المصانع والخدمات الأساسية في المدن.</p>
+            <div class="concept-example">
+              تركزت الاتفاقيات الجديدة على التوليد الكهربائي والتنقيب عن النفط لدعم إعادة الإعمار وتحسين الخدمات اليومية.
+            </div>
+          </button>
+        </div>
+
+        <div class="card-3d-wrap">
+          <button type="button" class="concept-card-3d" onclick="toggleConcept(this)" aria-expanded="false">
+            <span class="concept-depth-badge">
+              <i data-lucide="users" width="16" height="16" aria-hidden="true"></i>
+              مفهوم أمني واجتماعي
+            </span>
+            <h3>الدمج العسكري والقدرة الشرائية</h3>
+            <p class="muted" style="font-size:0.95rem;">توحيد الفصائل والقوى المسلحة ضمن جيش ومؤسسات واحدة، بالتوازي مع دعم قدرة الأسر على تأمين احتياجاتها المعيشية.</p>
+            <div class="concept-example">
+              تواجه الحكومة تحدي دمج مجموعات مثل قوات سوريا الديمقراطية، إلى جانب تحسين الوضع الإنساني والقدرة الشرائية للمواطنين.
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Chronological Phase Explorer -->
+    <section class="section-block reveal-item" aria-labelledby="timeline-heading">
+      <div class="section-head">
+        <span class="kicker">خط الزمن التفاعلي · 2024 – 2026</span>
+        <h2 id="timeline-heading">كيف انتقلت سوريا من لحظة التغيير إلى مشاريع البناء؟</h2>
+        <p class="muted">اختر كل محطة زمنية لتتبع التحولات السياسية والاقتصادية والأمنية خطوة بخطوة.</p>
+      </div>
+
+      <div class="timeline-layout">
+        <div class="timeline-steps" role="tablist" aria-label="المراحل الزمنية للتطور في سوريا">
+          <button type="button" class="step-trigger is-active" data-step="0" onclick="selectTimelineStep(0)">
+            <span class="step-date">ديسمبر 2024</span>
+            <strong>سقوط نظام بشار الأسد وبداية الانتقال</strong>
+          </button>
+          <button type="button" class="step-trigger" data-step="1" onclick="selectTimelineStep(1)">
+            <span class="step-date">مطلع 2025</span>
+            <strong>قيادة أحمد الشرع وتفعيل المؤسسات</strong>
+          </button>
+          <button type="button" class="step-trigger" data-step="2" onclick="selectTimelineStep(2)">
+            <span class="step-date">عام 2025</span>
+            <strong>إنهاء العقوبات الدولية وإلغاء قانون قيصر</strong>
+          </button>
+          <button type="button" class="step-trigger" data-step="3" onclick="selectTimelineStep(3)">
+            <span class="step-date">2025 – 2026</span>
+            <strong>استثمارات الطاقة أمام تحديات الدمج والإعمار</strong>
+          </button>
+        </div>
+
+        <div class="neon-panel is-cyan timeline-detail-panel" id="timeline-detail" aria-live="polite">
+          <span class="step-date" id="tl-date">ديسمبر 2024</span>
+          <h3 id="tl-title">تحول تاريخي ينهي حقبة نظام بشار الأسد</h3>
+          <p id="tl-body">
+            شكّل ديسمبر 2024 نقطة تحول مفصلية في تاريخ سوريا الحديث بسقوط نظام بشار الأسد، ما فتح الطريق أمام ترتيبات سياسية جديدة تهدف إلى إعادة البلاد إلى مسار الاستقرار المؤسسي.
+          </p>
+          <div class="detail-metrics-row">
+            <div class="mini-stat">
+              <span class="mini-stat-label">المحور الرئيسي</span>
+              <span class="mini-stat-value" id="tl-focus">تغيّر النظام وبداية المرحلة الانتقالية</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">الوضع الدولي</span>
+              <span class="mini-stat-value" id="tl-intl">ترقّب إقليمي ودولي للمشهد الجديد</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">الأولوية الميدانية</span>
+              <span class="mini-stat-value" id="tl-priority">تأمين الانتقال وتفعيل الإدارات</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Opportunities & Challenges Lab -->
+    <section class="section-block reveal-item" aria-labelledby="lab-heading">
+      <div class="section-head">
+        <span class="kicker kicker-pink">مختبر العلاقات السببية · تحليل المعطيات</span>
+        <h2 id="lab-heading">كيف تتفاعل الفرص الاقتصادية مع التحديات الأمنية؟</h2>
+        <p class="muted">
+          فعّل العوامل الموثّقة في التقارير البحثية لترى أثر كل عامل على مسار التعافي وإعادة الإعمار (نموذج تعليمي نوعي مبني على المعطيات الواردة في المصادر).
+        </p>
+      </div>
+
+      <div class="lab-grid">
+        <div class="toggle-list">
+          <button type="button" class="factor-toggle is-on" id="factor-0" onclick="toggleFactor(0)" aria-pressed="true">
+            <div>
+              <div style="font-weight:700;">1. رفع العقوبات الدولية وإلغاء قانون قيصر</div>
+              <div class="muted" style="font-size:0.88rem;">قرارات الولايات المتحدة والاتحاد الأوروبي وكندا والمملكة المتحدة.</div>
+            </div>
+            <span class="switch-pill" id="factor-pill-0">مُفعّل</span>
+          </button>
+
+          <button type="button" class="factor-toggle is-on" id="factor-1" onclick="toggleFactor(1)" aria-pressed="true">
+            <div>
+              <div style="font-weight:700;">2. اتفاقيات البنية التحتية والكهرباء والنفط</div>
+              <div class="muted" style="font-size:0.88rem;">مشروعات استثمارية بمليارات الدولارات لتوليد الكهرباء والتنقيب عن النفط.</div>
+            </div>
+            <span class="switch-pill" id="factor-pill-1">مُفعّل</span>
+          </button>
+
+          <button type="button" class="factor-toggle" id="factor-2" onclick="toggleFactor(2)" aria-pressed="false">
+            <div>
+              <div style="font-weight:700;">3. استكمال الدمج العسكري وتوحيد المؤسسات</div>
+              <div class="muted" style="font-size:0.88rem;">دمج القوات والمجموعات العسكرية ومنها قوات سوريا الديمقراطية في الدولة.</div>
+            </div>
+            <span class="switch-pill" id="factor-pill-2">متوقف</span>
+          </button>
+        </div>
+
+        <div class="neon-panel bars-panel">
+          <div class="impact-row">
+            <div class="impact-head">
+              <strong>عودة العلاقات الإقليمية والدولية</strong>
+              <span class="impact-status" id="label-dip">مستوى مرتفع</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill is-cyan" id="bar-dip" style="width: 80%;"></div></div>
+          </div>
+
+          <div class="impact-row">
+            <div class="impact-head">
+              <strong>جاهزية قطاعات الطاقة والكهرباء</strong>
+              <span class="impact-status" id="label-energy">انطلاقة قوية</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="bar-energy" style="width: 78%;"></div></div>
+          </div>
+
+          <div class="impact-row">
+            <div class="impact-head">
+              <strong>استقرار المؤسسات الأمنية الموحدة</strong>
+              <span class="impact-status" id="label-sec">قيد الاستكمال</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill is-cyan" id="bar-sec" style="width: 48%;"></div></div>
+          </div>
+
+          <div class="impact-row">
+            <div class="impact-head">
+              <strong>تحسّن الوضع الإنساني والقدرة الشرائية</strong>
+              <span class="impact-status" id="label-human">يتطلب وقتاً وتنسيقاً</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" id="bar-human" style="width: 55%;"></div></div>
+          </div>
+
+          <div class="lab-summary-box" id="lab-summary">
+            تشير التقارير إلى أن إلغاء قانون قيصر وبدء استثمارات الطاقة والكهرباء فتحا آفاقاً واسعة للنمو، غير أن ترجمة هذه الاستثمارات إلى تحسن كامل في القدرة الشرائية والاستقرار تتطلب استكمال دمج القوات العسكرية ومعالجة الوضع الإنساني.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Interactive Comprehension Quiz + Student Reflection (State Persisted) -->
+    <section class="section-block reveal-item" aria-labelledby="quiz-heading">
+      <div class="section-head">
+        <span class="kicker">تقييم الفهم التفاعلي · حفظ تلقائي للتقدم</span>
+        <h2 id="quiz-heading">اختبر معلوماتك ودوّن خلاصة الدرس</h2>
+        <p class="muted">أجب عن الأسئلة الخمسة لقياس استيعابك، وتُحفظ نتيجتك وملاحظاتك تلقائياً.</p>
+      </div>
+
+      <div class="quiz-workspace">
+        <div class="neon-panel quiz-card">
+          <div class="quiz-progress-row">
+            <span id="quiz-counter">السؤال 1 من 5</span>
+            <span id="quiz-score-badge" style="color:var(--pink-bright); font-weight:700;">النتيجة: 0 / 5</span>
+          </div>
+
+          <h3 id="quiz-question">متى سقط نظام بشار الأسد ودخلت سوريا المرحلة الانتقالية؟</h3>
+
+          <div class="quiz-options" id="quiz-options"></div>
+
+          <div class="quiz-feedback" id="quiz-feedback" aria-live="polite"></div>
+
+          <div class="quiz-nav">
+            <button type="button" class="btn-neon" id="btn-prev-q" onclick="prevQuestion()">السؤال السابق</button>
+            <button type="button" class="btn-neon btn-accent" id="btn-next-q" onclick="nextQuestion()">السؤال التالي</button>
+          </div>
+        </div>
+
+        <div class="neon-panel is-cyan notebook-panel">
+          <h3>مفكرة الطالب السريعة</h3>
+          <div class="field-group">
+            <label for="student-note" class="field-label">
+              لخّص بأسلوبك أهم فرصة وأهم تحدٍ تواجهه سوريا في المرحلة الانتقالية:
+            </label>
+            <textarea
+              id="student-note"
+              class="neon-textarea"
+              placeholder="مثال: أبرز فرصة هي إلغاء قانون قيصر لجذب مشاريع الكهرباء والنفط، وأبرز تحدٍ هو دمج القوات العسكرية وتحسين القدرة الشرائية..."
+              oninput="handleNoteInput()"
+            ></textarea>
+          </div>
+
+          <div class="notebook-actions">
+            <button type="button" class="btn-neon is-cyan" onclick="exportSummary()">
+              <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+              تنزيل ملخصي
+            </button>
+            <button type="button" class="btn-neon" id="btn-reset-all" onclick="resetProgress(this)">
+              إعادة ضبط التقدم
+            </button>
+          </div>
+          <div class="status-note" id="save-status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Verified Sources Table -->
+    <section class="section-block reveal-item" aria-labelledby="sources-heading">
+      <div class="section-head">
+        <span class="kicker kicker-pink">التوثيق العلمي</span>
+        <h2 id="sources-heading">مصادر التقرير البحثي المعتمد</h2>
+        <p class="muted">اعتمدت هذه الوحدة التعليمية على خمسة تقارير ومتابعات إخبارية منشورة خلال عام 2025.</p>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>عنوان التقرير أو المادة</th>
+              <th>المصدر</th>
+              <th>التصنيف</th>
+              <th>السنة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>بعد إلغاء "قيصر".. ما العقوبات الأميركية المتبقية على سوريا؟</td>
+              <td>تلفزيون سوريا</td>
+              <td><span class="type-chip">تقرير إخباري</span></td>
+              <td dir="ltr" style="text-align:right;">2025</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>حصاد عام 2025 في سوريا.. أحداث مفصلية ومرحلة جديدة</td>
+              <td>قناة الجزيرة</td>
+              <td><span class="type-chip">تقرير إخباري</span></td>
+              <td dir="ltr" style="text-align:right;">2025</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>سوريا في 2025.. عام التحولات الكبرى</td>
+              <td><bdi dir="ltr">Ultra Syria</bdi></td>
+              <td><span class="type-chip">نظرة شاملة</span></td>
+              <td dir="ltr" style="text-align:right;">2025</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>سوريا بعد عام التحول: إنجازات تحققت وتحديات تنتظر</td>
+              <td>الشرق بلومبرغ</td>
+              <td><span class="type-chip">تقرير تحليلي</span></td>
+              <td dir="ltr" style="text-align:right;">2025</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>الوضع الأمني والإنساني في سوريا بعد سقوط الأسد</td>
+              <td>مركز أسبار</td>
+              <td><span class="type-chip">تقرير بحثي</span></td>
+              <td dir="ltr" style="text-align:right;">2025</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>PINK FUTURE · منصة تعليمية ثلاثية الأبعاد للصفوف الإعدادية (7–9)</span>
+      <span>المحتوى مبني على تقرير التطورات الأخيرة في سوريا (تحديث ديسمبر 2026)</span>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================
+    // 1. Grounded Educational Data (using template literals)
+    // =========================================================
+    const PILLARS = [
+      {
+        tag: `المحور 1 · التحول السياسي`,
+        title: `بداية المرحلة الانتقالية وإعادة تفعيل المؤسسات`,
+        desc: `عقب سقوط نظام الأسد في ديسمبر 2024، تولت حكومة انتقالية قيادة البلاد برئاسة أحمد الشرع، وركزت على إعادة تفعيل المؤسسات الرسمية وتشكيل مجلس الأمن القومي وبناء علاقات إقليمية ودولية جديدة.`
+      },
+      {
+        tag: `المحور 2 · رفع العقوبات`,
+        title: `إلغاء قانون قيصر وعودة سوريا إلى المجتمع الدولي`,
+        desc: `ألغت الولايات المتحدة والاتحاد الأوروبي وكندا والمملكة المتحدة أغلب العقوبات الاقتصادية الشاملة وقانون قيصر، ما أتاح عودة سوريا إلى المحيطين الإقليمي والدولي.`
+      },
+      {
+        tag: `المحور 3 · مشاريع الطاقة`,
+        title: `اتفاقيات استثمارية في الكهرباء والنفط وإعادة الإعمار`,
+        desc: `أتاح رفع العقوبات توقيع اتفاقيات استثمارية بمليارات الدولارات لتطوير البنية التحتية وقطاع الطاقة والتوليد الكهربائي والتنقيب عن النفط وإطلاق مشاريع إعادة الإعمار.`
+      },
+      {
+        tag: `المحور 4 · التحديات والدمج`,
+        title: `تحديات الأمن والدمج العسكري والوضع الإنساني`,
+        desc: `تتركز التحديات في استكمال دمج القوات والمجموعات العسكرية (مثل قوات سوريا الديمقراطية) في مؤسسات الدولة السورية، بالإضافة إلى تحديات الوضع الإنساني وإعادة الإعمار والقدرة الشرائية للمواطنين.`
+      }
+    ];
+
+    const TIMELINE_STEPS = [
+      {
+        date: `ديسمبر 2024`,
+        title: `تحول تاريخي ينهي حقبة نظام بشار الأسد`,
+        body: `شكّل ديسمبر 2024 نقطة تحول مفصلية في تاريخ سوريا الحديث بسقوط نظام بشار الأسد، ما فتح الطريق أمام ترتيبات سياسية جديدة تهدف إلى إعادة البلاد إلى مسار الاستقرار المؤسسي.`,
+        focus: `تغيّر النظام وبداية المرحلة الانتقالية`,
+        intl: `ترقّب إقليمي ودولي للمشهد الجديد`,
+        priority: `تأمين الانتقال وتفعيل الإدارات`
+      },
+      {
+        date: `مطلع 2025`,
+        title: `قيادة أحمد الشرع وتشكيل مجلس الأمن القومي`,
+        body: `تولت حكومة انتقالية برئاسة أحمد الشرع إدارة شؤون الدولة، وعملت على إعادة تفعيل المؤسسات الرسمية وتشكيل مجلس الأمن القومي وبناء شبكة علاقات إقليمية ودولية جديدة.`,
+        focus: `إعادة تفعيل المؤسسات ومجلس الأمن القومي`,
+        intl: `انفتاح دبلوماسي وعلاقات إقليمية جديدة`,
+        priority: `تنظيم عمل الدولة وإدارة الأمن`
+      },
+      {
+        date: `عام 2025`,
+        title: `إلغاء قانون قيصر ورفع العقوبات الشاملة`,
+        body: `أقدمت الولايات المتحدة والاتحاد الأوروبي وكندا والمملكة المتحدة على إلغاء أغلب العقوبات الاقتصادية الشاملة وقانون قيصر، ما أزال أبرز العوائق القانونية أمام الاستثمار وإعادة الإعمار.`,
+        focus: `رفع العقوبات الدولية وإلغاء قانون قيصر`,
+        intl: `عودة سوريا إلى المجتمع الدولي والإقليمي`,
+        priority: `توقيع اتفاقيات استثمارية بمليارات الدولارات`
+      },
+      {
+        date: `2025 – 2026`,
+        title: `مشاريع الطاقة والبنية التحتية في مواجهة التحديات`,
+        body: `انطلقت مشاريع إصلاح قطاعات النفط والكهرباء وإعادة الإعمار، في وقت بقيت فيه ملفات الدمج العسكري (مثل قوات سوريا الديمقراطية) والوضع الإنساني والقدرة الشرائية للمواطنين تحديات رئيسية تنتظر الحل.`,
+        focus: `استثمارات الكهرباء والنفط وإعادة الإعمار`,
+        intl: `شراكات اقتصادية لتطوير البنية التحتية`,
+        priority: `الدمج العسكري وتحسين القدرة الشرائية`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: `متى سقط نظام بشار الأسد ودخلت سوريا المرحلة الانتقالية؟`,
+        options: [
+          `ديسمبر 2024`,
+          `يناير 2020`,
+          `نوفمبر 2026`,
+          `أغسطس 2018`
+        ],
+        correct: 0,
+        explain: `سقط نظام بشار الأسد في ديسمبر 2024، لتبدأ بعدها مباشرة المرحلة الانتقالية في سوريا.`
+      },
+      {
+        q: `من تولى قيادة المرحلة الانتقالية في سوريا، وما أبرز خطوة مؤسسية وردت في التقرير؟`,
+        options: [
+          `قيادة أحمد الشرع، مع إعادة تفعيل المؤسسات وتشكيل مجلس الأمن القومي`,
+          `إلغاء جميع الوزارات واستبدالها بمجالس محلية فقط`,
+          `تأجيل بناء العلاقات الإقليمية والدولية حتى عام 2030`,
+          `تجميد العمل في قطاعي النفط والكهرباء بالكامل`
+        ],
+        correct: 0,
+        explain: `تولت حكومة انتقالية برئاسة أحمد الشرع، وركزت على إعادة تفعيل المؤسسات الرسمية وتشكيل مجلس الأمن القومي وبناء علاقات جديدة.`
+      },
+      {
+        q: `ما الأثر المباشر لإلغاء قانون قيصر ورفع عقوبات الاتحاد الأوروبي وكندا والمملكة المتحدة؟`,
+        options: [
+          `إتاحة توقيع اتفاقيات استثمارية بمليارات الدولارات للطاقة والبنية التحتية`,
+          `توقف جميع المشاريع التنموية في المدن السورية`,
+          `قطع العلاقات الدبلوماسية مع دول الجوار`,
+          `إغلاق قطاع التوليد الكهربائي والتنقيب عن النفط`
+        ],
+        correct: 0,
+        explain: `إلغاء قانون قيصر وأغلب العقوبات الاقتصادية الشاملة أتاح توقيع اتفاقيات استثمارية بمليارات الدولارات لتطوير البنية التحتية والكهرباء والنفط.`
+      },
+      {
+        q: `أي من المجموعات التالية أشار التقرير إلى تحدي دمجها ضمن مؤسسات الدولة السورية؟`,
+        options: [
+          `قوات سوريا الديمقراطية`,
+          `منظمة التجارة العالمية`,
+          `الاتحاد الأوروبي للطاقة`,
+          `صندوق النقد الدولي`
+        ],
+        correct: 0,
+        explain: `تواجه المرحلة الانتقالية تحديات أمنية تتركز في استكمال دمج القوات والمجموعات العسكرية، ومنها قوات سوريا الديمقراطية، في مؤسسات الدولة.`
+      },
+      {
+        q: `ما التحديات الاقتصادية والاجتماعية التي لا تزال قائمة إلى جانب الدمج العسكري؟`,
+        options: [
+          `الوضع الإنساني وإعادة الإعمار والقدرة الشرائية للمواطنين`,
+          `فائض فائق في إنتاج الكهرباء يفوق حاجة السكان`,
+          `عدم وجود أي مصادر أو تقارير تغطي التطورات`,
+          `انعدام الاتفاقيات الاستثمارية الموقعة في الطاقة`
+        ],
+        correct: 0,
+        explain: `رغم الإنجازات والاتفاقيات الاستثمارية، لا تزال سوريا تواجه تحديات الوضع الإنساني وإعادة الإعمار والقدرة الشرائية للمواطنين.`
+      }
+    ];
+
+    // =========================================================
+    // 2. Application State & Persistence
+    // =========================================================
+    let appState = {
+      activePillar: 0,
+      visitedPillars: [0],
+      activeTimeline: 0,
+      factors: [true, true, false],
+      currentQuestion: 0,
+      answers: {},
+      note: ``
+    };
+
+    let autoRotateEnabled = true;
+    let threeCtrl = null;
+
+    function getCompletedScore() {
+      let score = 0;
+      for (let i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        if (appState.answers[i] === QUIZ_QUESTIONS[i].correct) {
+          score++;
+        }
+      }
+      return score;
+    }
+
+    function updateHud() {
+      const hudPillars = document.getElementById('hud-pillars');
+      const hudScore = document.getElementById('hud-score');
+      if (hudPillars) {
+        hudPillars.textContent = `${appState.visitedPillars.length} / ${PILLARS.length}`;
+      }
+      if (hudScore) {
+        hudScore.textContent = `${getCompletedScore()} / ${QUIZ_QUESTIONS.length}`;
+      }
+    }
+
+    async function persistState(statusMsg) {
+      updateHud();
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+          const statusEl = document.getElementById('save-status');
+          if (statusEl && statusMsg) {
+            statusEl.textContent = statusMsg;
+          }
+        } catch (err) {
+          // Ignore silent storage failures in local preview
+        }
+      }
+    }
+
+    // =========================================================
+    // 3. Three.js Interactive 3D Scene
+    // =========================================================
+    function readCssVar(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    function initThreeScene() {
+      const container = document.getElementById('three-stage');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        autoRotateEnabled = false;
+        const badge = document.getElementById('three-mode-badge');
+        const btn = document.getElementById('btn-toggle-rotate');
+        if (badge) badge.textContent = `وضع: تدوير يدوي`;
+        if (btn) btn.textContent = `تشغيل التدوير التلقائي`;
+      }
+
+      try {
+        const width = Math.max(container.clientWidth, 300);
+        const height = Math.max(container.clientHeight, 280);
+
+        const primaryCol = new THREE.Color(readCssVar('--primary', '#ff2d78'));
+        const pinkBrightCol = new THREE.Color(readCssVar('--pink-bright', '#ff6ba8'));
+        const secondaryCol = new THREE.Color(readCssVar('--secondary', '#00ffcc'));
+        const bgCol = new THREE.Color(readCssVar('--surface-container-low', '#0d0c15'));
+
+        const scene = new THREE.Scene();
+        scene.background = bgCol;
+
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        camera.position.set(0, 1.3, 6.2);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        container.insertBefore(renderer.domElement, container.firstChild);
+
+        // Lighting
+        const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambient);
+        const pinkLight = new THREE.PointLight(primaryCol, 2.2, 18);
+        pinkLight.position.set(3.5, 3, 4);
+        scene.add(pinkLight);
+        const cyanLight = new THREE.PointLight(secondaryCol, 1.6, 18);
+        cyanLight.position.set(-3.5, -2.5, 3);
+        scene.add(cyanLight);
+
+        // Master pivot group for dragging
+        const pivot = new THREE.Group();
+        scene.add(pivot);
+
+        // Central Wireframe Icosahedron + Inner Glowing Core
+        const coreGeo = new THREE.IcosahedronGeometry(1.12, 1);
+        const wireMat = new THREE.MeshStandardMaterial({
+          color: pinkBrightCol,
+          emissive: primaryCol,
+          emissiveIntensity: 0.45,
+          wireframe: true
+        });
+        const coreWire = new THREE.Mesh(coreGeo, wireMat);
+        pivot.add(coreWire);
+
+        const innerGeo = new THREE.OctahedronGeometry(0.62, 0);
+        const innerMat = new THREE.MeshStandardMaterial({
+          color: primaryCol,
+          emissive: primaryCol,
+          emissiveIntensity: 0.6,
+          roughness: 0.25,
+          metalness: 0.6
+        });
+        const innerCore = new THREE.Mesh(innerGeo, innerMat);
+        pivot.add(innerCore);
+
+        // Glowing orbital rings
+        const ringGeo1 = new THREE.TorusGeometry(2.15, 0.022, 12, 84);
+        const ringMat1 = new THREE.MeshBasicMaterial({ color: primaryCol, transparent: true, opacity: 0.65 });
+        const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+        ring1.rotation.x = Math.PI / 2.4;
+        pivot.add(ring1);
+
+        const ringGeo2 = new THREE.TorusGeometry(2.45, 0.015, 12, 84);
+        const ringMat2 = new THREE.MeshBasicMaterial({ color: secondaryCol, transparent: true, opacity: 0.45 });
+        const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+        ring2.rotation.x = -Math.PI / 3.1;
+        ring2.rotation.y = Math.PI / 5;
+        pivot.add(ring2);
+
+        // 4 Interactive Orbiting Pillar Nodes
+        const nodeMeshes = [];
+        const nodePositions = [
+          new THREE.Vector3(2.15, 0.55, 0.35),
+          new THREE.Vector3(-2.15, 0.55, -0.35),
+          new THREE.Vector3(0.45, -0.65, 2.1),
+          new THREE.Vector3(-0.45, -0.65, -2.1)
+        ];
+
+        for (let i = 0; i < 4; i++) {
+          const nGeo = new THREE.SphereGeometry(0.24, 24, 24);
+          const nMat = new THREE.MeshStandardMaterial({
+            color: i === 0 ? secondaryCol : pinkBrightCol,
+            emissive: i === 0 ? secondaryCol : primaryCol,
+            emissiveIntensity: i === 0 ? 0.8 : 0.35,
+            roughness: 0.2,
+            metalness: 0.4
+          });
+          const mesh = new THREE.Mesh(nGeo, nMat);
+          mesh.position.copy(nodePositions[i]);
+          mesh.userData.pillarIndex = i;
+          pivot.add(mesh);
+          nodeMeshes.push(mesh);
+        }
+
+        // Subtle starfield particles
+        const starCount = 120;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount * 3; i++) {
+          starPos[i] = (Math.random() - 0.5) * 14;
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        const starMat = new THREE.PointsMaterial({ color: pinkBrightCol, size: 0.045, transparent: true, opacity: 0.65 });
+        const stars = new THREE.Points(starGeo, starMat);
+        scene.add(stars);
+
+        // Drag & Click Raycasting
+        let isDragging = false;
+        let pointerMoved = false;
+        let prevX = 0;
+        let prevY = 0;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        renderer.domElement.addEventListener('pointerdown', function (e) {
+          isDragging = true;
+          pointerMoved = false;
+          prevX = e.clientX;
+          prevY = e.clientY;
+          renderer.domElement.setPointerCapture(e.pointerId);
+        });
+
+        renderer.domElement.addEventListener('pointermove', function (e) {
+          if (!isDragging) return;
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            pointerMoved = true;
+          }
+          pivot.rotation.y += dx * 0.008;
+          pivot.rotation.x = Math.max(-0.85, Math.min(0.85, pivot.rotation.x + dy * 0.006));
+          prevX = e.clientX;
+          prevY = e.clientY;
+        });
+
+        renderer.domElement.addEventListener('pointerup', function (e) {
+          isDragging = false;
+          if (!pointerMoved) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(nodeMeshes, false);
+            if (hits.length > 0) {
+              const idx = hits[0].object.userData.pillarIndex;
+              if (typeof idx === 'number') {
+                selectPillar(idx);
+              }
+            }
+          }
+        });
+
+        // Responsive ResizeObserver
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(function () {
+            const w = Math.max(container.clientWidth, 260);
+            const h = Math.max(container.clientHeight, 260);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+          });
+          ro.observe(container);
+        }
+
+        function highlightNode(activeIndex) {
+          for (let i = 0; i < nodeMeshes.length; i++) {
+            const isSel = i === activeIndex;
+            const m = nodeMeshes[i];
+            m.scale.setScalar(isSel ? 1.45 : 1.0);
+            m.material.color.copy(isSel ? secondaryCol : pinkBrightCol);
+            m.material.emissive.copy(isSel ? secondaryCol : primaryCol);
+            m.material.emissiveIntensity = isSel ? 0.9 : 0.35;
+          }
+        }
+
+        threeCtrl = { highlightNode: highlightNode };
+
+        let animFrameId = null;
+        let t = 0;
+        function animate() {
+          animFrameId = requestAnimationFrame(animate);
+          t += 0.015;
+          if (autoRotateEnabled && !isDragging) {
+            pivot.rotation.y += 0.0045;
+          }
+          coreWire.rotation.y -= 0.003;
+          innerCore.rotation.x += 0.006;
+          innerCore.rotation.y += 0.004;
+          for (let i = 0; i < nodeMeshes.length; i++) {
+            nodeMeshes[i].position.y = nodePositions[i].y + Math.sin(t + i * 1.5) * 0.09;
+          }
+          renderer.render(scene, camera);
+        }
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animate();
+      } catch (e) {
+        // Fallback if WebGL unavailable
+      }
+    }
+
+    // =========================================================
+    // 4. Interactive Controls (Hoisted Functions)
+    // =========================================================
+    function toggleAutoRotate() {
+      autoRotateEnabled = !autoRotateEnabled;
+      const btn = document.getElementById('btn-toggle-rotate');
+      const badge = document.getElementById('three-mode-badge');
+      if (btn) {
+        btn.textContent = autoRotateEnabled ? `إيقاف التدوير التلقائي` : `تشغيل التدوير التلقائي`;
+      }
+      if (badge) {
+        badge.textContent = autoRotateEnabled ? `وضع: تدوير تلقائي` : `وضع: تدوير يدوي`;
+      }
+    }
+
+    function selectPillar(index) {
+      if (index < 0 || index >= PILLARS.length) return;
+      appState.activePillar = index;
+      if (!appState.visitedPillars.includes(index)) {
+        appState.visitedPillars.push(index);
+      }
+
+      const buttons = document.querySelectorAll('.pillar-btn');
+      buttons.forEach(function (btn, idx) {
+        btn.classList.toggle('is-active', idx === index);
+      });
+
+      const p = PILLARS[index];
+      const tagEl = document.getElementById('pillar-tag');
+      const titleEl = document.getElementById('pillar-title');
+      const descEl = document.getElementById('pillar-desc');
+      if (tagEl) tagEl.textContent = p.tag;
+      if (titleEl) titleEl.textContent = p.title;
+      if (descEl) descEl.textContent = p.desc;
+
+      if (threeCtrl && typeof threeCtrl.highlightNode === 'function') {
+        threeCtrl.highlightNode(index);
+      }
+      persistState();
+    }
+
+    function toggleConcept(cardBtn) {
+      if (!cardBtn) return;
+      const expanded = cardBtn.classList.toggle('is-expanded');
+      cardBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    }
+
+    function init3DConceptCardTilt() {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) return;
+
+      const cards = document.querySelectorAll('.concept-card-3d');
+      cards.forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          const rx = (-y * 9).toFixed(2);
+          const ry = (x * 9).toFixed(2);
+          card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(4px)`;
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.transform = `rotateX(0deg) rotateY(0deg) translateZ(0px)`;
+        });
+      });
+    }
+
+    function selectTimelineStep(index) {
+      if (index < 0 || index >= TIMELINE_STEPS.length) return;
+      appState.activeTimeline = index;
+
+      const triggers = document.querySelectorAll('.step-trigger');
+      triggers.forEach(function (el, idx) {
+        el.classList.toggle('is-active', idx === index);
+      });
+
+      const step = TIMELINE_STEPS[index];
+      const dateEl = document.getElementById('tl-date');
+      const titleEl = document.getElementById('tl-title');
+      const bodyEl = document.getElementById('tl-body');
+      const focusEl = document.getElementById('tl-focus');
+      const intlEl = document.getElementById('tl-intl');
+      const prioEl = document.getElementById('tl-priority');
+
+      if (dateEl) dateEl.textContent = step.date;
+      if (titleEl) titleEl.textContent = step.title;
+      if (bodyEl) bodyEl.textContent = step.body;
+      if (focusEl) focusEl.textContent = step.focus;
+      if (intlEl) intlEl.textContent = step.intl;
+      if (prioEl) prioEl.textContent = step.priority;
+
+      persistState();
+    }
+
+    function renderLab() {
+      const f0 = Boolean(appState.factors[0]);
+      const f1 = Boolean(appState.factors[1]);
+      const f2 = Boolean(appState.factors[2]);
+
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`factor-${i}`);
+        const pill = document.getElementById(`factor-pill-${i}`);
+        const active = Boolean(appState.factors[i]);
+        if (btn) {
+          btn.classList.toggle('is-on', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+        if (pill) {
+          pill.textContent = active ? `مُفعّل` : `متوقف`;
+        }
+      }
+
+      // Compute grounded qualitative indicators
+      const dipScore = 30 + (f0 ? 50 : 0) + (f2 ? 15 : 0);
+      const energyScore = 20 + (f0 ? 30 : 0) + (f1 ? 35 : 0) + (f2 ? 10 : 0);
+      const secScore = 28 + (f2 ? 62 : 20);
+      const humanScore = 22 + (f0 ? 18 : 0) + (f1 ? 22 : 0) + (f2 ? 28 : 0);
+
+      const updateBar = function (id, labelId, val, text) {
+        const bar = document.getElementById(id);
+        const lbl = document.getElementById(labelId);
+        if (bar) bar.style.width = `${Math.min(100, val)}%`;
+        if (lbl) lbl.textContent = text;
+      };
+
+      updateBar('bar-dip', 'label-dip', dipScore, dipScore >= 75 ? `انفتاح واسع` : `تواصل محدود`);
+      updateBar('bar-energy', 'label-energy', energyScore, energyScore >= 70 ? `انطلاقة استثمارية` : `نمو بطيء`);
+      updateBar('bar-sec', 'label-sec', secScore, f2 ? `توحيد متقدم` : `قيد الاستكمال`);
+      updateBar('bar-human', 'label-human', humanScore, humanScore >= 80 ? `تعافٍ متكامل` : `يتطلب دعماً مستمراً`);
+
+      const summaryEl = document.getElementById('lab-summary');
+      if (summaryEl) {
+        if (f0 && f1 && f2) {
+          summaryEl.textContent = `اجتماع رفع العقوبات واستثمارات الطاقة مع استكمال الدمج العسكري يخلق أفضل بيئة مترابطة لإعادة الإعمار وتحسين القدرة الشرائية للمواطنين.`;
+        } else if (f0 && f1 && !f2) {
+          summaryEl.textContent = `تشير التقارير إلى أن إلغاء قانون قيصر وبدء استثمارات الطاقة والكهرباء فتحا آفاقاً واسعة للنمو، غير أن ترجمة هذه الاستثمارات إلى تحسن كامل في القدرة الشرائية والاستقرار تتطلب استكمال دمج القوات العسكرية ومعالجة الوضع الإنساني.`;
+        } else if (!f0 && f1) {
+          summaryEl.textContent = `بدون رفع العقوبات الدولية وإلغاء قانون قيصر، تواجه اتفاقيات الطاقة وإعادة الإعمار عوائق قانونية ومالية تحدّ من تدفق الاستثمارات.`;
+        } else {
+          summaryEl.textContent = `المرحلة الانتقالية تحتاج إلى تلازم المسار الدبلوماسي والاقتصادي مع استكمال الدمج العسكري لضمان تعافي الوضع الإنساني.`;
+        }
+      }
+    }
+
+    function toggleFactor(index) {
+      if (index < 0 || index > 2) return;
+      appState.factors[index] = !appState.factors[index];
+      renderLab();
+      persistState();
+    }
+
+    // =========================================================
+    // 5. Quiz & Student Notebook
+    // =========================================================
+    function renderQuiz() {
+      const idx = appState.currentQuestion;
+      const qObj = QUIZ_QUESTIONS[idx];
+      if (!qObj) return;
+
+      const counterEl = document.getElementById('quiz-counter');
+      const scoreEl = document.getElementById('quiz-score-badge');
+      const qEl = document.getElementById('quiz-question');
+      const optsEl = document.getElementById('quiz-options');
+      const fbEl = document.getElementById('quiz-feedback');
+      const prevBtn = document.getElementById('btn-prev-q');
+      const nextBtn = document.getElementById('btn-next-q');
+
+      if (counterEl) counterEl.textContent = `السؤال ${idx + 1} من ${QUIZ_QUESTIONS.length}`;
+      if (scoreEl) scoreEl.textContent = `النتيجة: ${getCompletedScore()} / ${QUIZ_QUESTIONS.length}`;
+      if (qEl) qEl.textContent = qObj.q;
+
+      const userChoice = appState.answers[idx];
+      const hasAnswered = typeof userChoice === 'number';
+
+      if (optsEl) {
+        optsEl.innerHTML = '';
+        qObj.options.forEach(function (optText, optIndex) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          btn.textContent = optText;
+          if (hasAnswered) {
+            btn.disabled = true;
+            if (optIndex === qObj.correct) {
+              btn.classList.add('is-correct');
+            } else if (optIndex === userChoice) {
+              btn.classList.add('is-wrong');
+            }
+          }
+          btn.onclick = function () { answerQuestion(optIndex); };
+          optsEl.appendChild(btn);
+        });
+      }
+
+      if (fbEl) {
+        if (hasAnswered) {
+          const isRight = userChoice === qObj.correct;
+          fbEl.classList.add('is-visible');
+          fbEl.style.borderColor = isRight ? 'var(--positive)' : 'var(--error)';
+          fbEl.textContent = isRight
+            ? `إجابة صحيحة! ${qObj.explain}`
+            : `إجابة غير دقيقة. التوضيح: ${qObj.explain}`;
+        } else {
+          fbEl.classList.remove('is-visible');
+          fbEl.textContent = '';
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (nextBtn) nextBtn.disabled = idx === QUIZ_QUESTIONS.length - 1;
+    }
+
+    function answerQuestion(optIndex) {
+      appState.answers[appState.currentQuestion] = optIndex;
+      renderQuiz();
+      persistState(`تم حفظ إجابتك تلقائياً.`);
+    }
+
+    function prevQuestion() {
+      if (appState.currentQuestion > 0) {
+        appState.currentQuestion--;
+        renderQuiz();
+        persistState();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentQuestion < QUIZ_QUESTIONS.length - 1) {
+        appState.currentQuestion++;
+        renderQuiz();
+        persistState();
+      }
+    }
+
+    function handleNoteInput() {
+      const noteEl = document.getElementById('student-note');
+      if (!noteEl) return;
+      appState.note = noteEl.value;
+      persistState(`تم حفظ ملاحظتك تلقائياً.`);
+    }
+
+    function exportSummary() {
+      const score = getCompletedScore();
+      const noteText = (appState.note || '').trim() || `لم تُكتب ملاحظة شخصية بعد.`;
+      const content = [
+        `PINK FUTURE — ملخص الطالب`,
+        `الوحدة: التطورات الأخيرة في سوريا (2024–2026)`,
+        `المحاور المستكشفة: ${appState.visitedPillars.length} / ${PILLARS.length}`,
+        `نتيجة الاختبار: ${score} / ${QUIZ_QUESTIONS.length}`,
+        ``,
+        `خلاصة الطالب:`,
+        noteText
+      ].join('\n');
+
+      const statusEl = document.getElementById('save-status');
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'pink-future-syria-summary.txt'
+        });
+        if (statusEl) statusEl.textContent = `تم تجهيز ملف الملخص للتنزيل.`;
+      } else {
+        if (statusEl) statusEl.textContent = `المعاينة المحلية: تم حفظ نص الملخص في الذاكرة.`;
+      }
+    }
+
+    function resetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `اضغط مرة أخرى لتأكيد المسح`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `إعادة ضبط التقدم`;
+
+      appState = {
+        activePillar: 0,
+        visitedPillars: [0],
+        activeTimeline: 0,
+        factors: [true, true, false],
+        currentQuestion: 0,
+        answers: {},
+        note: ``
+      };
+
+      const noteEl = document.getElementById('student-note');
+      if (noteEl) noteEl.value = '';
+      selectPillar(0);
+      selectTimelineStep(0);
+      renderLab();
+      renderQuiz();
+      persistState(`تمت إعادة ضبط التقدم والملاحظات.`);
+    }
+
+    // =========================================================
+    // 6. Scroll Reveal & App Bootstrap
+    // =========================================================
+    function initScrollReveal() {
+      const items = document.querySelectorAll('.reveal-item');
+      if (typeof IntersectionObserver === 'undefined') {
+        items.forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      items.forEach(function (el) { obs.observe(el); });
+    }
+
+    async function bootstrapApp() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      initThreeScene();
+      init3DConceptCardTilt();
+      initScrollReveal();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.activePillar === 'number') appState.activePillar = saved.activePillar;
+            if (Array.isArray(saved.visitedPillars) && saved.visitedPillars.length > 0) {
+              appState.visitedPillars = saved.visitedPillars;
+            }
+            if (typeof saved.activeTimeline === 'number') appState.activeTimeline = saved.activeTimeline;
+            if (Array.isArray(saved.factors) && saved.factors.length === 3) {
+              appState.factors = saved.factors;
+            }
+            if (typeof saved.currentQuestion === 'number') appState.currentQuestion = saved.currentQuestion;
+            if (saved.answers && typeof saved.answers === 'object') appState.answers = saved.answers;
+            if (typeof saved.note === 'string') appState.note = saved.note;
+          }
+        } catch (err) {
+          // Proceed with fresh state
+        }
+      }
+
+      const noteEl = document.getElementById('student-note');
+      if (noteEl) noteEl.value = appState.note || '';
+
+      selectPillar(appState.activePillar);
+      selectTimelineStep(appState.activeTimeline);
+      renderLab();
+      renderQuiz();
+      updateHud();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "PINK FUTURE — Syria 2024–2026 Interactive 3D Platform",
+  "description": "Bilingual (Arabic & English) interactive 3D educational platform covering Syria's 2024–2026 transition with detailed lesson explanations, key elements, practice quizzes, and final exams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
